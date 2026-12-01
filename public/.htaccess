@@ -1,0 +1,39 @@
+Options -Indexes
+RewriteEngine On
+RewriteBase /
+
+# -----------------------------------------------
+# Force HTTPS
+# -----------------------------------------------
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+# -----------------------------------------------
+# Force non-WWW
+# -----------------------------------------------
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
+# -----------------------------------------------
+# React SPA fallback
+# STRICT EXCLUSION: Never rewrite assets, images, css, js
+# -----------------------------------------------
+RewriteCond %{REQUEST_URI} !^/assets/ [NC]
+RewriteCond %{REQUEST_URI} !\.(js|css|png|jpg|jpeg|gif|webp|svg|ico)$ [NC]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ /index.html [L]
+
+# -----------------------------------------------
+# Correct MIME types (Crucial for Hostinger/LiteSpeed)
+# -----------------------------------------------
+<IfModule mod_mime.c>
+  AddType text/css .css
+  AddType text/javascript .js
+  AddType application/javascript .js
+  AddType application/json .json
+  AddType image/svg+xml .svg
+  AddType image/webp .webp
+  AddType image/png .png
+  AddType image/jpeg .jpg .jpeg
+</IfModule>
