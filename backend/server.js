@@ -195,6 +195,8 @@ app.post('/api/products', async (req, res) => {
 app.put('/api/products/:id', async (req, res) => {
   const { id } = req.params;
   const { name, tamil_name, category, actual_price, discount_price, content, image, status } = req.body;
+  const parsedActual = actual_price !== undefined && actual_price !== null && actual_price !== '' ? parseFloat(actual_price) : null;
+  const parsedDiscount = discount_price !== undefined && discount_price !== null && discount_price !== '' ? parseFloat(discount_price) : null;
   try {
     await query(
       `UPDATE products SET 
@@ -208,14 +210,15 @@ app.put('/api/products/:id', async (req, res) => {
         piece_per_box = COALESCE(?, piece_per_box),
         image = COALESCE(?, image),
         status = COALESCE(?, status),
-        is_active = CASE WHEN ? = 'Inactive' THEN 0 ELSE 1 END
+        is_active = CASE WHEN ? IS NULL THEN is_active WHEN ? = 'Inactive' THEN 0 ELSE 1 END
        WHERE id = ?`,
       [
-        name, tamil_name, category,
-        actual_price ? parseFloat(actual_price) : null,
-        actual_price ? parseFloat(actual_price) : null,
-        discount_price ? parseFloat(discount_price) : null,
-        content, content, image, status, status, id
+        name ?? null, tamil_name ?? null, category ?? null,
+        parsedActual,
+        parsedActual,
+        parsedDiscount,
+        content ?? null, content ?? null, image ?? null, status ?? null,
+        status ?? null, status ?? null, id
       ]
     );
     res.json({ success: true, message: 'Product updated successfully' });

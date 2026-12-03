@@ -20,7 +20,8 @@ const pool = mysql.createPool({
 
 // Helper for queries
 async function query(sql, params = []) {
-  const [results] = await pool.execute(sql, params);
+  const safeParams = params.map(p => (p === undefined ? null : p));
+  const [results] = await pool.execute(sql, safeParams);
   return results;
 }
 
