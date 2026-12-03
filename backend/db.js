@@ -11,18 +11,28 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME || 'u431919620_balajiagencies',
   waitForConnections: true,
   connectionLimit: 10,
-  maxIdle: 10,
-  idleTimeout: 60000,
+  maxIdle: 5,
+  idleTimeout: 30000,
   queueLimit: 0,
+  connectTimeout: 20000,
   enableKeepAlive: true,
   keepAliveInitialDelay: 10000
 });
 
-// Helper for queries
-async function query(sql, params = []) {
+// Helper for queries with transient connection retry
+async function query(sql, params = [], retries = 1) {
   const safeParams = params.map(p => (p === undefined ? null : p));
-  const [results] = await pool.execute(sql, safeParams);
-  return results;
+  try {
+    const [results] = await pool.execute(sql, safeParams);
+    return results;
+  } catch (err) {
+    const transientCodes = ['ETIMEDOUT', 'ECONNRESET', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED'];
+    if (retries > 0 && transientCodes.includes(err.code)) {
+      console.warn(`[MySQL] Transient error (${err.code}), retrying query...`);
+      return query(sql, safeParams, retries - 1);
+    }
+    throw err;
+  }
 }
 
 // Test connection on startup

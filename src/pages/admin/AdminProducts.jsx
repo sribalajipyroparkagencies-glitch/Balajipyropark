@@ -125,7 +125,8 @@ export default function AdminProducts() {
       content: "",
       actual_price: "",
       discount_price: "",
-      image: ""
+      image: "",
+      status: "Active"
     });
     setIsCustomCategory(false);
     setIsModalOpen(true);
